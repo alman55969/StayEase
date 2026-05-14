@@ -3,11 +3,11 @@
   "WorkspaceRootPath": "C:\\Users\\hp\\source\\repos\\StayEase\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|c:\\users\\hp\\source\\repos\\stayease\\stayease\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}",
-      "RelativeMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|solutionrelative:stayease\\.gitignore||{3B902123-F8A7-4915-9F01-361F908088D0}"
+      "AbsoluteMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|c:\\users\\hp\\source\\repos\\stayease\\stayease\\forms\\frmbooking.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|solutionrelative:stayease\\forms\\frmbooking.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|c:\\users\\hp\\source\\repos\\stayease\\stayease\\forms\\frmmybookings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|C:\\Users\\hp\\source\\repos\\StayEase\\stayease\\forms\\frmmybookings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{FA6D5228-3B76-4F55-9BB9-65DEF64CD7C1}|StayEase\\StayEase.csproj|solutionrelative:stayease\\forms\\frmmybookings.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
@@ -43,15 +43,14 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": ".gitignore",
-              "DocumentMoniker": "C:\\Users\\hp\\source\\repos\\StayEase\\StayEase\\.gitignore",
-              "RelativeDocumentMoniker": "StayEase\\.gitignore",
-              "ToolTip": "C:\\Users\\hp\\source\\repos\\StayEase\\StayEase\\.gitignore",
-              "RelativeToolTip": "StayEase\\.gitignore",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAALAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
-              "WhenOpened": "2026-05-06T21:55:08.346Z",
-              "EditorCaption": ""
+              "Title": "frmBooking.cs [Design]",
+              "DocumentMoniker": "C:\\Users\\hp\\source\\repos\\StayEase\\StayEase\\Forms\\frmBooking.cs",
+              "RelativeDocumentMoniker": "StayEase\\Forms\\frmBooking.cs",
+              "ToolTip": "C:\\Users\\hp\\source\\repos\\StayEase\\StayEase\\Forms\\frmBooking.cs [Design]",
+              "RelativeToolTip": "StayEase\\Forms\\frmBooking.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-05-06T23:01:19.524Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -88,7 +87,8 @@
               "RelativeToolTip": "StayEase\\Forms\\frmBooking.cs",
               "ViewState": "AgIAAA8BAAAAAAAAAAAYwCsBAAABAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-05-05T18:37:52.463Z"
+              "WhenOpened": "2026-05-05T18:37:52.463Z",
+              "EditorCaption": ""
             }
           ]
         }

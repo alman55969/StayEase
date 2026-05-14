@@ -1,0 +1,201 @@
+-- =========================================
+-- StayEase Hotel Booking System Database
+-- Full SQL Build File
+-- =========================================
+
+CREATE DATABASE StayEaseDB;
+GO
+USE StayEaseDB;
+GO
+
+-- 1. Users
+CREATE TABLE Users (
+    UserId INT PRIMARY KEY IDENTITY(1,1),
+    UserName NVARCHAR(100) NOT NULL,
+    Password NVARCHAR(100) NOT NULL,
+    Email NVARCHAR(100) UNIQUE NOT NULL,
+    Phone NVARCHAR(20),
+    Address NVARCHAR(200),
+    Role NVARCHAR(20) NOT NULL
+        CHECK (Role IN ('Customer','Owner','SuperAdmin')),
+    JoinDate DATE DEFAULT GETDATE()
+);
+
+-- 2. Hotel
+CREATE TABLE Hotel (
+    HotelId INT PRIMARY KEY IDENTITY(1,1),
+    OwnerId INT NOT NULL FOREIGN KEY REFERENCES Users(UserId),
+    HotelName NVARCHAR(150) NOT NULL,
+    Location NVARCHAR(200),
+    Description NVARCHAR(500),
+    Rating FLOAT DEFAULT 0
+);
+
+-- 3. Room
+CREATE TABLE Room (
+    RoomId INT PRIMARY KEY IDENTITY(1,1),
+    HotelId INT NOT NULL FOREIGN KEY REFERENCES Hotel(HotelId),
+    RoomType NVARCHAR(50),
+    Price DECIMAL(10,2),
+    MaxGuests INT DEFAULT 1,
+    Features NVARCHAR(300),
+    IsAvailable BIT DEFAULT 1,
+    RoomStatus NVARCHAR(20) NOT NULL DEFAULT 'Available'
+        CHECK (RoomStatus IN ('Available','Booked','Reserved'))
+);
+
+-- 4. Booking
+CREATE TABLE Booking (
+    BookingId INT PRIMARY KEY IDENTITY(1,1),
+    CustomerId INT NOT NULL FOREIGN KEY REFERENCES Users(UserId),
+    RoomId INT NOT NULL FOREIGN KEY REFERENCES Room(RoomId),
+    CheckIn DATE NOT NULL,
+    CheckOut DATE NOT NULL,
+    TotalPrice DECIMAL(10,2),
+    Status NVARCHAR(20) DEFAULT 'Confirmed'
+        CHECK (Status IN
+        ('Confirmed','Cancelled','Completed','Rejected')),
+    BookingDate DATE DEFAULT GETDATE(),
+    SpecialRequest NVARCHAR(300)
+);
+
+-- 5. Payment
+CREATE TABLE Payment (
+    PaymentId INT PRIMARY KEY IDENTITY(1,1),
+    BookingId INT NOT NULL FOREIGN KEY REFERENCES Booking(BookingId),
+    Amount DECIMAL(10,2),
+    PaymentDate DATE DEFAULT GETDATE(),
+    Method NVARCHAR(50) DEFAULT 'Cash',
+    RefundAmount DECIMAL(10,2) NOT NULL DEFAULT 0,
+    RefundNote NVARCHAR(200)
+);
+
+-- 6. Staff
+CREATE TABLE Staff (
+    StaffId INT PRIMARY KEY IDENTITY(1,1),
+    HotelId INT NOT NULL FOREIGN KEY REFERENCES Hotel(HotelId),
+    StaffName NVARCHAR(100),
+    Role NVARCHAR(50),
+    Phone NVARCHAR(20),
+    Shift NVARCHAR(50),
+    IsAvailable BIT DEFAULT 1
+);
+
+-- 7. Review
+CREATE TABLE Review (
+    ReviewId INT PRIMARY KEY IDENTITY(1,1),
+    CustomerId INT NOT NULL FOREIGN KEY REFERENCES Users(UserId),
+    HotelId INT NOT NULL FOREIGN KEY REFERENCES Hotel(HotelId),
+    Rating INT CHECK (Rating BETWEEN 1 AND 5),
+    Comment NVARCHAR(300),
+    ReviewDate DATE DEFAULT GETDATE()
+);
+
+-- 8. Offer
+CREATE TABLE Offer (
+    OfferId INT PRIMARY KEY IDENTITY(1,1),
+    HotelId INT NOT NULL FOREIGN KEY REFERENCES Hotel(HotelId),
+    DiscountPercent FLOAT,
+    StartDate DATE,
+    EndDate DATE,
+    Description NVARCHAR(200)
+);
+GO
+
+-- =========================================
+-- Seed Data
+-- =========================================
+
+INSERT INTO Users
+(UserName,Password,Email,Phone,Role)
+VALUES
+('Super Admin','admin123','admin@stayease.com','01700000001','SuperAdmin'),
+('Rahim Hossain','owner123','rahim@stayease.com','01700000002','Owner'),
+('Karim Miah','owner456','karim@stayease.com','01700000003','Owner'),
+('Sara Islam','customer123','sara@gmail.com','01700000004','Customer'),
+('Nabil Ahmed','customer456','nabil@gmail.com','01700000005','Customer');
+
+INSERT INTO Hotel
+(OwnerId,HotelName,Location,Description)
+VALUES
+(2,'Sunset Palace','Cox''s Bazar','Beachfront luxury with sea view rooms'),
+(2,'Green Leaf Inn','Sylhet','Eco-friendly near tea gardens'),
+(3,'City Star Hotel','Gulshan, Dhaka','Business hotel in heart of Dhaka');
+
+INSERT INTO Room
+(HotelId,RoomType,Price,MaxGuests,Features)
+VALUES
+(1,'Single',2500,1,'WiFi, AC, Sea View'),
+(1,'Double',4500,2,'WiFi, AC, Sea View, Balcony'),
+(1,'Suite',9000,4,'WiFi, AC, Jacuzzi, Mini Bar'),
+(2,'Single',1800,1,'WiFi, Garden View'),
+(2,'Double',3200,2,'WiFi, AC, Garden View'),
+(3,'Double',5000,2,'WiFi, AC, City View'),
+(3,'Suite',10000,4,'WiFi, AC, Lounge, Work Desk');
+
+INSERT INTO Staff
+(HotelId,StaffName,Role,Phone,Shift)
+VALUES
+(1,'Habib Ullah','Receptionist','01811111111','Morning'),
+(1,'Mitu Begum','Cleaner','01811111112','Morning'),
+(2,'Rafiq Ahmed','Receptionist','01811111113','Evening'),
+(3,'Shirin Akter','Receptionist','01811111114','Night');
+
+INSERT INTO Offer
+(HotelId,DiscountPercent,StartDate,EndDate,Description)
+VALUES
+(1,15,'2025-05-01','2025-12-31','Summer Special - 15% off all rooms'),
+(3,10,'2025-04-01','2025-12-31','Business Package - 10% off long stays');
+GO
+
+-- =========================================
+-- Key Application Queries
+-- =========================================
+
+-- Login
+SELECT UserId, UserName, Role, Address
+FROM Users
+WHERE Email=@Email AND Password=@Password
+AND Role=@Role;
+
+-- Available Rooms
+SELECT r.RoomId, r.RoomType, r.Price,
+       r.MaxGuests, r.Features, r.RoomStatus,
+       h.HotelName, h.Location, h.HotelId,
+       ISNULL((SELECT AVG(CAST(rv.Rating AS FLOAT))
+               FROM Review rv
+               WHERE rv.HotelId=h.HotelId),0) AS AvgRating,
+       ISNULL((SELECT TOP 1 DiscountPercent
+               FROM Offer o
+               WHERE o.HotelId=h.HotelId
+               AND GETDATE() BETWEEN StartDate AND EndDate),0) AS Discount
+FROM Room r
+JOIN Hotel h ON r.HotelId=h.HotelId
+WHERE r.RoomStatus='Available'
+AND r.Price BETWEEN @Min AND @Max
+AND r.MaxGuests>=@Guests
+ORDER BY r.Price ASC;
+
+-- Customer Spend
+SELECT ISNULL(SUM(p.Amount - p.RefundAmount),0)
+FROM Booking b
+JOIN Payment p ON p.BookingId=b.BookingId
+WHERE b.CustomerId=@Id;
+
+-- Owner Earnings
+SELECT ISNULL(SUM(p.Amount - p.RefundAmount),0)
+FROM Payment p
+JOIN Booking b ON p.BookingId=b.BookingId
+JOIN Room r ON b.RoomId=r.RoomId
+JOIN Hotel h ON r.HotelId=h.HotelId
+WHERE h.OwnerId=@Id;
+
+-- Top Hotels
+SELECT TOP 5 h.HotelName,
+SUM(p.Amount - ISNULL(p.RefundAmount,0)) AS NetRevenue
+FROM Hotel h
+JOIN Room r ON r.HotelId=h.HotelId
+JOIN Booking b ON b.RoomId=r.RoomId
+JOIN Payment p ON p.BookingId=b.BookingId
+GROUP BY h.HotelId, h.HotelName
+ORDER BY NetRevenue DESC;
